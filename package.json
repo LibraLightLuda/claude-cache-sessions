@@ -1,0 +1,54 @@
+{
+  "name": "claude-cache-sessions",
+  "displayName": "Claude Cache Sessions",
+  "description": "Start Claude Code with a one-hour or five-minute prompt cache in a new terminal.",
+  "version": "0.1.0",
+  "publisher": "goodtool",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LibraLightLuda/claude-cache-sessions.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "main": "./out/extension.js",
+  "files": ["out/extension.js"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeCacheSessions.newOneHour",
+        "category": "Claude Code",
+        "title": "New 1-Hour Cache Session"
+      },
+      {
+        "command": "claudeCacheSessions.newFiveMinutes",
+        "category": "Claude Code",
+        "title": "New 5-Minute Cache Session"
+      }
+    ],
+    "configuration": {
+      "title": "Claude Cache Sessions",
+      "properties": {
+        "claudeCacheSessions.executablePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "claude",
+          "description": "Claude Code executable name or full path. Use the path without shell quotes or arguments."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "lint": "oxlint --deny-warnings src",
+    "compile": "tsc -p .",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "@types/vscode": "1.85.0",
+    "oxlint": "^1.96.0",
+    "typescript": "~5.9.3"
+  }
+}
