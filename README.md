@@ -15,6 +15,22 @@ VS Code Command Palette에서 Claude Code의 메인 대화를 1시간 또는 5�
 code --install-extension claude-cache-sessions-0.1.0.vsix
 ```
 
+### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
+
+일부 VS Code 버전에서는 CLI가 VSIX 설치 후 Marketplace 메타데이터를 조회할 때 `DEP0169`를 출력합니다. VS Code 화면의 `Extensions: Install from VSIX...`를 사용하면 해당 CLI 명령을 거치지 않고 설치할 수 있습니다. [VS Code 이슈](https://github.com/microsoft/vscode/issues/326998)
+
+Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 실행합니다. 설치 중 `DEP0169`만 제외하고, 완료되면 기존 `NODE_OPTIONS` 값을 복원합니다. 다른 경고와 설치 오류는 계속 표시됩니다. [Node.js 옵션 문서](https://nodejs.org/api/cli.html#--disable-warningcode-or-type)
+
+```powershell
+$previousNodeOptions = $env:NODE_OPTIONS
+try {
+    $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
+    code --install-extension .\claude-cache-sessions-0.1.0.vsix
+} finally {
+    $env:NODE_OPTIONS = $previousNodeOptions
+}
+```
+
 ## 사용
 
 작업할 프로젝트 폴더를 VS Code에서 연 뒤 Command Palette에서 원하는 명령을 실행합니다.
