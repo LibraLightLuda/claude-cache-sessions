@@ -1,18 +1,30 @@
 # Claude Cache Sessions
 
-VS Code Command Palette에서 Claude Code의 메인 대화를 1시간 또는 5분 프롬프트 캐시 TTL로 시작합니다.
+VS Code 터미널에서 Claude Code를 실행하면서 프롬프트 캐시 시간을 1시간 또는 5분으로 선택할 수 있습니다.
 
-## 설치
+## 빠른 시작
 
-1. 데스크톱 VS Code 1.85 이상과 Claude Code CLI를 준비합니다. 터미널에서 `claude --version`을 실행해 **v2.1.242 이상**인지 확인합니다. 처음 사용하는 경우 `claude`를 실행하고 로그인합니다.
-2. GitHub의 [최신 릴리즈](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)에서 **Assets**의 `.vsix` 파일을 내려받습니다.
-3. Windows와 Linux에서는 `Ctrl+Shift+P`, macOS에서는 `Cmd+Shift+P`를 눌러 Command Palette를 엽니다.
-4. `Extensions: Install from VSIX...`를 실행하고 다운로드한 파일을 선택합니다.
+1. [최신 VSIX](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)를 다운로드합니다. 데스크톱 VS Code에서 `Ctrl+Shift+P`를 누르고 `Install from VSIX`를 검색한 뒤 받은 파일을 선택합니다. macOS에서는 `Cmd+Shift+P`를 사용합니다.
+2. VS Code에서 작업할 폴더를 열고 다시 `Ctrl+Shift+P`를 누릅니다. `New 1-Hour Cache Session`을 선택하면 터미널에서 Claude Code가 바로 시작됩니다. 5분 캐시를 쓰려면 `New 5-Minute Cache Session`을 선택합니다.
+
+VS Code 1.85 이상과 Claude Code CLI **v2.1.242 이상**이 필요합니다. Claude Code를 처음 사용한다면 VS Code 터미널에서 `claude`를 한 번 실행해 로그인하세요. 설치된 CLI 버전은 `claude --version`으로 확인할 수 있습니다.
+
+## 자동 업데이트
+
+v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세요. 이후 로컬 데스크톱 VS Code를 열면 확장이 GitHub의 정식 릴리즈를 확인하고 새 버전을 자동으로 설치합니다. VS Code를 계속 열어 둔 경우에도 하루에 한 번 확인합니다. **Reload Window** 알림을 눌러 새 버전을 적용할 수 있습니다.
+
+- **바로 확인** · Command Palette에서 `Claude Cache Sessions: Check for Updates`를 실행합니다.
+- **자동 업데이트 끄기** · VS Code 사용자 설정에서 `claudeCacheSessions.autoUpdate`를 끕니다. VS Code 전체의 `extensions.autoUpdate` 또는 `extensions.autoCheckUpdates`를 꺼도 자동 확인이 멈춥니다.
+- **원격 창에서 업데이트** · Remote SSH, WSL, Dev Containers에서는 VSIX를 직접 설치해 업데이트합니다.
+
+배포 파일은 GitHub가 게시한 SHA-256과 일치하는 경우에만 설치됩니다.
+
+## 명령줄에서 설치
 
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.1.0.vsix
+code --install-extension claude-cache-sessions-0.2.0.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -25,7 +37,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.1.0.vsix
+    code --install-extension .\claude-cache-sessions-0.2.0.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }
@@ -64,9 +76,9 @@ Windows에서는 `.exe` 또는 npm의 `.cmd` 실행 파일을 사용할 수 있�
 - 캐시에 쓰인 TTL은 `claude -p "hello" --output-format json` 응답의 `usage.cache_creation`에서 확인할 수 있습니다. 이 테스트를 별도 셸에서 실행할 때는 먼저 그 셸의 `CLAUDE_CODE_PROMPT_CACHE_TTL`을 원하는 값으로 지정합니다. `ephemeral_1h_input_tokens`와 `ephemeral_5m_input_tokens`가 각 TTL로 쓰인 토큰 수입니다. 테스트는 Claude 요청을 한 번 전송합니다.
 - `FORCE_PROMPT_CACHING_5M=1`이 적용된 환경에서는 Claude Code가 5분 TTL을 우선합니다. 클라우드 제공자에 따라 1시간 캐시 지원 범위가 다를 수 있습니다. [Claude Code 공식 프롬프트 캐싱 문서](https://code.claude.com/docs/en/prompt-caching#choose-the-ttl-yourself)
 
-## 업데이트 및 제거
+## 제거
 
-업데이트하려면 GitHub에서 새 버전의 VSIX를 다운로드해 같은 방식으로 설치합니다. 제거하려면 VS Code의 **Extensions**에서 `Claude Cache Sessions`의 톱니바퀴를 열고 **Uninstall**을 선택합니다.
+VS Code의 **Extensions**에서 `Claude Cache Sessions`의 톱니바퀴를 열고 **Uninstall**을 선택합니다.
 
 ## 소스에서 빌드
 

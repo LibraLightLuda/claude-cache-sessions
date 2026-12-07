@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import * as vscode from "vscode";
+import { registerUpdates } from "./update";
 
 function newSession(ttl: "1h" | "5m"): void {
   const executable = vscode.workspace
@@ -36,4 +37,5 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("claudeCacheSessions.newOneHour", () => newSession("1h")),
     vscode.commands.registerCommand("claudeCacheSessions.newFiveMinutes", () => newSession("5m")),
   );
+  registerUpdates(context);
 }

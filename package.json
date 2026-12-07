@@ -2,7 +2,7 @@
   "name": "claude-cache-sessions",
   "displayName": "Claude Cache Sessions",
   "description": "Start Claude Code with a one-hour or five-minute prompt cache in a new terminal.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "goodtool",
   "private": true,
   "repository": {
@@ -12,9 +12,17 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "main": "./out/extension.js",
-  "files": ["out/extension.js"],
+  "files": [
+    "out/extension.js",
+    "out/update.js"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "commands": [
       {
@@ -26,11 +34,22 @@
         "command": "claudeCacheSessions.newFiveMinutes",
         "category": "Claude Code",
         "title": "New 5-Minute Cache Session"
+      },
+      {
+        "command": "claudeCacheSessions.checkForUpdates",
+        "category": "Claude Cache Sessions",
+        "title": "Check for Updates"
       }
     ],
     "configuration": {
       "title": "Claude Cache Sessions",
       "properties": {
+        "claudeCacheSessions.autoUpdate": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": true,
+          "description": "Automatically install newer stable GitHub Releases in desktop VS Code."
+        },
         "claudeCacheSessions.executablePath": {
           "type": "string",
           "scope": "machine",
