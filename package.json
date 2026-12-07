@@ -1,8 +1,8 @@
 {
   "name": "claude-cache-sessions",
   "displayName": "Claude Cache Sessions",
-  "description": "Start Claude Code with a one-hour or five-minute prompt cache in a new terminal.",
-  "version": "0.2.1",
+  "description": "Open the official Claude Code conversation in a new window or start a terminal session with a selected cache duration.",
+  "version": "0.2.2",
   "publisher": "goodtool",
   "private": true,
   "repository": {
@@ -26,9 +26,14 @@
   "contributes": {
     "commands": [
       {
+        "command": "claudeCacheSessions.openWindow",
+        "category": "Claude Cache Sessions",
+        "title": "Open Claude Code Window"
+      },
+      {
         "command": "claudeCacheSessions.newSession",
         "category": "Claude Code",
-        "title": "New Cache Session"
+        "title": "New Terminal Cache Session"
       },
       {
         "command": "claudeCacheSessions.newOneHour",

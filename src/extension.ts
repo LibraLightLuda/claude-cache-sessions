@@ -41,15 +41,38 @@ async function pickSession(): Promise<void> {
   if (choice) newSession(choice.ttl);
 }
 
+async function openClaudeWindow(): Promise<void> {
+  const claude = vscode.extensions.getExtension("anthropic.claude-code");
+  if (!claude) {
+    const action = await vscode.window.showInformationMessage(
+      "Install or enable the official Claude Code extension by Anthropic to open a conversation window.",
+      "Find Claude Code",
+    );
+    if (action === "Find Claude Code") {
+      await vscode.commands.executeCommand("workbench.extensions.search", "@id:anthropic.claude-code");
+    }
+    return;
+  }
+
+  try {
+    await claude.activate();
+    await vscode.commands.executeCommand("claude-vscode.window.open");
+  } catch (error) {
+    console.warn("Could not open the Claude Code conversation window:", error);
+    void vscode.window.showErrorMessage("Claude Code could not open a new window. Update or re-enable the Anthropic Claude Code extension and try again.");
+  }
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const launcher = vscode.window.createStatusBarItem("claudeCacheSessions.launcher", vscode.StatusBarAlignment.Left);
-  launcher.name = "Claude Cache Sessions";
-  launcher.text = "$(terminal) Claude Cache";
-  launcher.tooltip = "Start a Claude Code session with a 1-hour or 5-minute cache";
-  launcher.command = "claudeCacheSessions.newSession";
+  launcher.name = "Claude Code Window";
+  launcher.text = "$(window) Claude Window";
+  launcher.tooltip = "Open a new Claude Code conversation window";
+  launcher.command = "claudeCacheSessions.openWindow";
 
   context.subscriptions.push(
     launcher,
+    vscode.commands.registerCommand("claudeCacheSessions.openWindow", openClaudeWindow),
     vscode.commands.registerCommand("claudeCacheSessions.newSession", pickSession),
     vscode.commands.registerCommand("claudeCacheSessions.newOneHour", () => newSession("1h")),
     vscode.commands.registerCommand("claudeCacheSessions.newFiveMinutes", () => newSession("5m")),
