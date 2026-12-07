@@ -32,10 +32,28 @@ function newSession(ttl: "1h" | "5m"): void {
   terminal.show();
 }
 
+async function pickSession(): Promise<void> {
+  const choice = await vscode.window.showQuickPick([
+    { label: "1 hour", description: "1h", ttl: "1h" },
+    { label: "5 minutes", description: "5m", ttl: "5m" },
+  ] as const, { placeHolder: "Choose a prompt cache duration for Claude Code" });
+
+  if (choice) newSession(choice.ttl);
+}
+
 export function activate(context: vscode.ExtensionContext): void {
+  const launcher = vscode.window.createStatusBarItem("claudeCacheSessions.launcher", vscode.StatusBarAlignment.Left);
+  launcher.name = "Claude Cache Sessions";
+  launcher.text = "$(terminal) Claude Cache";
+  launcher.tooltip = "Start a Claude Code session with a 1-hour or 5-minute cache";
+  launcher.command = "claudeCacheSessions.newSession";
+
   context.subscriptions.push(
+    launcher,
+    vscode.commands.registerCommand("claudeCacheSessions.newSession", pickSession),
     vscode.commands.registerCommand("claudeCacheSessions.newOneHour", () => newSession("1h")),
     vscode.commands.registerCommand("claudeCacheSessions.newFiveMinutes", () => newSession("5m")),
   );
+  launcher.show();
   registerUpdates(context);
 }

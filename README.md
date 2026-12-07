@@ -5,7 +5,8 @@ VS Code 터미널에서 Claude Code를 실행하면서 프롬프트 캐시 시�
 ## 빠른 시작
 
 1. [최신 VSIX](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)를 다운로드합니다. 데스크톱 VS Code에서 `Ctrl+Shift+P`를 누르고 `Install from VSIX`를 검색한 뒤 받은 파일을 선택합니다. macOS에서는 `Cmd+Shift+P`를 사용합니다.
-2. VS Code에서 작업할 폴더를 열고 다시 `Ctrl+Shift+P`를 누릅니다. `New 1-Hour Cache Session`을 선택하면 터미널에서 Claude Code가 바로 시작됩니다. 5분 캐시를 쓰려면 `New 5-Minute Cache Session`을 선택합니다.
+2. 작업할 폴더를 열고 VS Code 왼쪽 아래 상태 표시줄의 **Claude Cache**를 클릭합니다.
+3. **1 hour** 또는 **5 minutes**를 고르면 새 터미널에서 Claude Code가 바로 시작됩니다.
 
 VS Code 1.85 이상과 Claude Code CLI **v2.1.242 이상**이 필요합니다. Claude Code를 처음 사용한다면 VS Code 터미널에서 `claude`를 한 번 실행해 로그인하세요. 설치된 CLI 버전은 `claude --version`으로 확인할 수 있습니다.
 
@@ -24,7 +25,7 @@ v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세�
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.2.0.vsix
+code --install-extension claude-cache-sessions-0.2.1.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -37,7 +38,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.2.0.vsix
+    code --install-extension .\claude-cache-sessions-0.2.1.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }
@@ -45,7 +46,7 @@ try {
 
 ## 사용
 
-작업할 프로젝트 폴더를 VS Code에서 연 뒤 Command Palette에서 원하는 명령을 실행합니다.
+키보드로 실행하려면 `Ctrl+Shift+P`에서 **Claude Code: New Cache Session**을 선택합니다. 명령 팔레트에서 아래 명령으로 원하는 시간을 바로 선택할 수도 있습니다.
 
 | 명령 | 터미널 | `CLAUDE_CODE_PROMPT_CACHE_TTL` |
 | --- | --- | --- |
