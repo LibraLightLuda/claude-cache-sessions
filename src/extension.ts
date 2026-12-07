@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import * as vscode from "vscode";
+import { registerGraphicalCache } from "./graphical";
 import { registerUpdates } from "./update";
 
 function newSession(ttl: "1h" | "5m"): void {
@@ -78,5 +79,6 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("claudeCacheSessions.newFiveMinutes", () => newSession("5m")),
   );
   launcher.show();
+  registerGraphicalCache(context, openClaudeWindow);
   registerUpdates(context);
 }

@@ -8,7 +8,25 @@ VS Code 상태 표시줄에서 Anthropic Claude Code의 새 대화 창을 바로
 2. 이 도구의 [최신 VSIX](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)를 다운로드합니다. 데스크톱 VS Code에서 `Ctrl+Shift+P`를 누르고 `Install from VSIX`를 검색한 뒤 받은 파일을 선택합니다. macOS에서는 `Cmd+Shift+P`를 사용합니다.
 3. VS Code 왼쪽 아래 **Claude Window**를 클릭하면 Claude Code의 그래픽 대화창이 별도 창으로 열립니다. 이 버튼은 공식 **Claude Code: Open in New Window** 명령을 실행합니다.
 
-처음 사용한다면 열린 대화창에서 Claude에 로그인합니다. 대화창은 공식 확장의 Claude 설정을 사용합니다. 1시간과 5분 TTL을 개별 프로세스에 지정하는 방법은 아래 **터미널 캐시 세션**을 사용합니다.
+처음 사용한다면 열린 대화창에서 Claude에 로그인합니다. **Claude Window** 버튼은 현재 VS Code 프로필의 Claude 설정을 사용합니다.
+
+## 그래픽 창에서 TTL 선택
+
+최초 한 번, VS Code의 **Profiles**에서 현재 프로필을 복사해 **Claude 1h**와 **Claude 5m**을 만듭니다. 두 프로필에 **Anthropic Claude Code**와 **Claude Cache Sessions v0.3.0 이상**을 활성화합니다.
+
+각 프로필에서 **Preferences: Open User Settings (JSON)**을 열고 다음 항목을 추가합니다. **Claude 5m** 프로필에서는 값을 `5m`으로 지정합니다. 이미 `claudeCode.environmentVariables` 배열이 있다면 기존 항목을 유지하고 TTL 항목만 추가하거나 수정합니다.
+
+```json
+{
+  "claudeCode.environmentVariables": [
+    { "name": "CLAUDE_CODE_PROMPT_CACHE_TTL", "value": "1h" }
+  ]
+}
+```
+
+설정이 끝나면 명령 팔레트에서 **Claude Code: Open Graphical Cache Session**을 실행하고 **1 hour** 또는 **5 minutes**를 고릅니다. 선택한 프로필로 같은 프로젝트 폴더를 열고, 공식 Claude Code 대화창을 자동으로 띄웁니다. 두 종류를 동시에 실행할 수 있습니다.
+
+이 기능은 로컬 데스크톱 VS Code에서 실행합니다. Claude Code v2.1.242 이상이 필요하며, 그래픽 대화창의 메인 대화에 TTL이 적용됩니다. `FORCE_PROMPT_CACHING_5M=1`이 설정된 환경에서는 5분 TTL이 우선합니다.
 
 ## 자동 업데이트
 
@@ -25,7 +43,7 @@ v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세�
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.2.2.vsix
+code --install-extension claude-cache-sessions-0.3.0.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -38,7 +56,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.2.2.vsix
+    code --install-extension .\claude-cache-sessions-0.3.0.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }
