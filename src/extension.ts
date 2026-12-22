@@ -42,7 +42,7 @@ async function pickSession(): Promise<void> {
   if (choice) newSession(choice.ttl);
 }
 
-async function openClaudeWindow(): Promise<void> {
+async function openClaudeWindow(inCurrentWindow = false): Promise<boolean> {
   const claude = vscode.extensions.getExtension("anthropic.claude-code");
   if (!claude) {
     const action = await vscode.window.showInformationMessage(
@@ -52,15 +52,26 @@ async function openClaudeWindow(): Promise<void> {
     if (action === "Find Claude Code") {
       await vscode.commands.executeCommand("workbench.extensions.search", "@id:anthropic.claude-code");
     }
-    return;
+    return false;
   }
 
   try {
     await claude.activate();
-    await vscode.commands.executeCommand("claude-vscode.window.open");
+    if (inCurrentWindow) {
+      // This is already an independent VS Code window. Open Claude in its editor.
+      const commands = await vscode.commands.getCommands();
+      const command = commands.includes("claude-vscode.primaryEditor.open")
+        ? "claude-vscode.primaryEditor.open"
+        : "claude-vscode.editor.open";
+      await vscode.commands.executeCommand(command);
+    } else {
+      await vscode.commands.executeCommand("claude-vscode.window.open");
+    }
+    return true;
   } catch (error) {
     console.warn("Could not open the Claude Code conversation window:", error);
     void vscode.window.showErrorMessage("Claude Code could not open a new window. Update or re-enable the Anthropic Claude Code extension and try again.");
+    return false;
   }
 }
 
@@ -77,7 +88,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     launcher,
-    vscode.commands.registerCommand("claudeCacheSessions.openWindow", openClaudeWindow),
+    vscode.commands.registerCommand("claudeCacheSessions.openWindow", () => openClaudeWindow()),
     vscode.commands.registerCommand("claudeCacheSessions.newSession", pickSession),
     vscode.commands.registerCommand("claudeCacheSessions.newOneHour", () => newSession("1h")),
     vscode.commands.registerCommand("claudeCacheSessions.newFiveMinutes", () => newSession("5m")),

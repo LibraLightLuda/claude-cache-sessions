@@ -53,31 +53,31 @@ v0.4.4부터 VS Code를 열 때마다 최신 버전도 자동 확인합니다. �
 
 ### 터미널에서 설치
 
-다운로드한 VSIX가 있는 폴더로 이동하여 설치합니다. 다음은 v0.4.6 파일을 다운로드한 경우입니다.
+다운로드한 VSIX가 있는 폴더로 이동하여 설치합니다. 다음은 v0.4.7 파일을 다운로드한 경우입니다.
 
 ```powershell
 # Windows PowerShell
 Set-Location "$env:USERPROFILE\Downloads"
-code --install-extension .\claude-cache-sessions-0.4.6.vsix
+code --install-extension .\claude-cache-sessions-0.4.7.vsix
 ```
 
 ```sh
 # macOS / Linux
 cd ~/Downloads
-code --install-extension ./claude-cache-sessions-0.4.6.vsix
+code --install-extension ./claude-cache-sessions-0.4.7.vsix
 ```
 
 다운로드 위치와 파일 이름이 다르면 실제 경로를 사용합니다. VS Code의 `code` 명령이 인식되지 않는다면 [VS Code CLI 사용 안내](https://code.visualstudio.com/docs/configure/command-line)를 참고하세요.
 
-`code --list-extensions --show-versions`를 실행하면 설치된 목록에서 `goodtool.claude-cache-sessions@0.4.6`을 확인할 수 있습니다.
+`code --list-extensions --show-versions`를 실행하면 설치된 목록에서 `goodtool.claude-cache-sessions@0.4.7`을 확인할 수 있습니다.
 
 ## 원클릭으로 5분 캐시 그래픽 새 창 사용하기
 
 1. VS Code에서 **File → Open Folder...**로 작업하려는 프로젝트 또는 Git 워크트리를 엽니다.
 2. 신뢰할 수 있는 프로젝트에서 작업 영역 신뢰 상태를 확인합니다.
 3. 왼쪽 아래 상태 표시줄의 **Claude Window [5m]**을 클릭합니다.
-4. 새 VS Code 창과 공식 Claude Code 그래픽 대화창이 열립니다. 최초 실행이면 Claude 계정으로 로그인합니다.
-5. 새 대화창에서 원하는 작업을 요청합니다. 창 제목에는 프로젝트 이름과 `[5m]`이 표시됩니다.
+4. 새 VS Code 창의 중앙 편집 영역에 공식 Claude Code 그래픽 대화창이 자동으로 열립니다. 최초 실행이면 Claude 계정으로 로그인합니다.
+5. 새 대화창에서 바로 원하는 작업을 요청합니다. 창 제목에는 프로젝트 이름과 `[5m]`이 표시됩니다. 새 창을 다시 로드할 때는 기존 Claude 탭을 복원하거나, 탭이 없으면 자동으로 대화창을 엽니다.
 6. 다른 5분 대화가 필요하면 부모 창에서 버튼을 다시 누릅니다. 기존과 독립된 대화가 시작됩니다. 사용을 완료하면 새 창을 닫습니다.
 
 버튼을 한 번 더 누르면 별도의 5분 대화가 시작됩니다. 터미널이나 시간 선택 메뉴는 열리지 않습니다. 원래 창에서 평소처럼 Claude Code를 열면 기존 캐시 설정이 유지됩니다. 두 창은 같은 파일을 사용하므로 한쪽에서 저장한 변경 사항은 다른 쪽에서도 보입니다.
@@ -196,7 +196,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.4.6.vsix
+    code --install-extension .\claude-cache-sessions-0.4.7.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }

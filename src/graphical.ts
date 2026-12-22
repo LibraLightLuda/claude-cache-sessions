@@ -105,6 +105,7 @@ async function openCacheWorkspace(context: vscode.ExtensionContext, ttl?: string
   try {
     const settings = {
       "window.title": `\${dirty}\${activeEditorShort}\${separator}${target.name} [${choice.ttl}]\${separator}\${appName}`,
+      "workbench.startupEditor": "none",
     };
     await writeFile(workspace, JSON.stringify({ folders, settings, transient: true }));
     await writeFile(`${workspace}.pending`, target.uri.fsPath);
@@ -140,25 +141,23 @@ function cacheWorkspace(context: vscode.ExtensionContext) {
   return { ttl, file: workspace.fsPath, ownWorkspace };
 }
 
-async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: () => Promise<void>): Promise<void> {
+async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: (inCurrentWindow: boolean) => Promise<boolean>): Promise<void> {
   const workspace = cacheWorkspace(context);
   if (!workspace) return;
   const { ttl, file, ownWorkspace } = workspace;
 
-  // Reapply on reload of our own generated workspace, but open the chat only once.
+  // Restore the cache setting before opening Claude in this window.
   const environment = configuredEnvironment();
   if (ownWorkspace && ttl === "5m" && environment[cacheKey] === undefined) {
     // Claude copies this new window's extension host environment at launch.
     process.env[cacheKey] = ttl;
   }
 
-  let expectedFolder: string;
+  let expectedFolder: string | undefined;
   try {
     expectedFolder = await readFile(`${file}.pending`, "utf8");
-    await unlink(`${file}.pending`);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-    throw error;
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 
   const actualFolder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -184,7 +183,17 @@ async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: 
     await showSetup("Claude Code forces a five-minute cache while FORCE_PROMPT_CACHING_5M is set. Remove that override to start a 1-hour session.");
     return;
   }
-  await openClaudeWindow();
+  // A restored conversation can already be present when VS Code starts.
+  const existingChat = vscode.window.tabGroups.all.some(group =>
+    group.tabs.some(tab => tab.input instanceof vscode.TabInputWebview &&
+      tab.input.viewType.includes("claudeVSCodePanel")));
+  if (!existingChat && !await openClaudeWindow(true)) return;
+  // Keep the launch request if Claude could not be opened, so reload can retry.
+  if (expectedFolder !== undefined) {
+    await unlink(`${file}.pending`).catch(error => {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    });
+  }
 }
 
 function reportLaunchError(error: unknown): void {
@@ -192,7 +201,7 @@ function reportLaunchError(error: unknown): void {
   void vscode.window.showErrorMessage("Could not open the Claude Code cache window. Check the profile and try again.");
 }
 
-export function registerGraphicalCache(context: vscode.ExtensionContext, openClaudeWindow: () => Promise<void>): void {
+export function registerGraphicalCache(context: vscode.ExtensionContext, openClaudeWindow: (inCurrentWindow: boolean) => Promise<boolean>): void {
   rememberProject(vscode.window.activeTextEditor);
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(rememberProject));
   context.subscriptions.push(vscode.commands.registerCommand("claudeCacheSessions.openCacheWindow", (ttl?: string) =>
