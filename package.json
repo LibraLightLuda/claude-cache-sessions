@@ -1,8 +1,8 @@
 {
   "name": "claude-cache-sessions",
   "displayName": "Claude Cache Sessions",
-  "description": "Open a new graphical Claude Code window with a 5-minute prompt cache or choose a cache duration from the Command Palette.",
-  "version": "0.4.3",
+  "description": "One-click 5-minute Claude Code graphical sessions in your current project, with independent cache settings and instant GitHub updates.",
+  "version": "0.4.4",
   "publisher": "goodtool",
   "private": true,
   "repository": {

@@ -60,44 +60,72 @@ async function installUpdate(current: string): Promise<string | undefined> {
 
 export function registerUpdates(context: vscode.ExtensionContext): void {
   const canUpdate = context.extensionMode === vscode.ExtensionMode.Production && !vscode.env.remoteName;
-  const checkKey = "lastUpdateCheck";
-  let checking = false;
+  const current = context.extension.packageJSON.version as string;
+  let checking: Promise<string | undefined> | undefined;
   let pendingVersion: string | undefined;
+
+  const button = vscode.window.createStatusBarItem("claudeCacheSessions.update", vscode.StatusBarAlignment.Left);
+  button.name = "Claude Cache Sessions Update";
+  button.text = "$(sync) Claude Update";
+  button.tooltip = `Claude Cache Sessions v${current} — Check for and install the latest release`;
+  button.command = "claudeCacheSessions.checkForUpdates";
+  if (canUpdate) button.show();
+  context.subscriptions.push(button);
+
+  function showReload(): void {
+    button.text = "$(cloud-download) Claude Reload";
+    button.tooltip = `Claude Cache Sessions v${pendingVersion} installed. Click to reload VS Code.`;
+    button.command = "workbench.action.reloadWindow";
+    void vscode.window.showInformationMessage(
+      `Claude Cache Sessions v${pendingVersion} is ready. Reload VS Code to apply it.`,
+      "Reload Window",
+    ).then(selection => {
+      if (selection === "Reload Window") return vscode.commands.executeCommand("workbench.action.reloadWindow");
+    });
+  }
 
   async function check(manual: boolean): Promise<void> {
     if (!canUpdate) {
       if (manual) void vscode.window.showInformationMessage("Claude Cache Sessions updates are available in local desktop VS Code.");
       return;
     }
-    if (checking) return;
+    if (pendingVersion) {
+      if (manual) showReload();
+      return;
+    }
     if (!manual) {
       const settings = vscode.workspace.getConfiguration("extensions");
       const autoUpdate = settings.get<boolean | string>("autoUpdate");
       if (!vscode.workspace.getConfiguration("claudeCacheSessions").get("autoUpdate", true) ||
-          autoUpdate === false || autoUpdate === "off" || !settings.get("autoCheckUpdates", true) ||
-          Date.now() - context.globalState.get(checkKey, 0) < interval) return;
+          autoUpdate === false || autoUpdate === "off" || !settings.get("autoCheckUpdates", true)) return;
+      if (checking) return;
     }
 
-    checking = true;
+    if (!checking) {
+      button.text = "$(sync~spin) Claude Update";
+      button.tooltip = "Checking GitHub and installing any available update";
+      checking = installUpdate(current).then(version => {
+        if (version) {
+          pendingVersion = version;
+          showReload();
+        }
+        return version;
+      }).finally(() => {
+        checking = undefined;
+        if (!pendingVersion) {
+          button.text = "$(sync) Claude Update";
+          button.tooltip = `Claude Cache Sessions v${current} — Check for and install the latest release`;
+        }
+      });
+    }
     try {
-      if (!manual) await context.globalState.update(checkKey, Date.now());
-      const version = await installUpdate(pendingVersion ?? context.extension.packageJSON.version);
-      if (version) pendingVersion = version;
-      if (version || (manual && pendingVersion)) {
-        void vscode.window.showInformationMessage(
-          `Claude Cache Sessions v${pendingVersion} is ready. Reload VS Code to apply it.`,
-          "Reload Window",
-        ).then(selection => {
-          if (selection === "Reload Window") return vscode.commands.executeCommand("workbench.action.reloadWindow");
-        });
-      } else if (manual) {
-        void vscode.window.showInformationMessage("Claude Cache Sessions is up to date.");
+      const version = await checking;
+      if (manual && !version) {
+        void vscode.window.showInformationMessage(`Claude Cache Sessions v${current} is up to date.`);
       }
     } catch (error) {
       console.warn("Claude Cache Sessions update check failed:", error);
       if (manual) void vscode.window.showWarningMessage(`Claude Cache Sessions update failed. ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      checking = false;
     }
   }
 

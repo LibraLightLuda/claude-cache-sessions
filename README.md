@@ -1,8 +1,22 @@
 # Claude Cache Sessions
 
-VS Code 왼쪽 아래 **Claude Window [5m]** 버튼으로 메인 대화의 프롬프트 캐시를 5분으로 지정한 Claude Code 그래픽 새 창을 엽니다.
+**Claude Window [5m]**을 누르면 현재 프로젝트에서 5분 캐시가 적용된 공식 Claude Code 그래픽 새 창이 열립니다. 일반 Claude Code 창은 기존 캐시 설정을 사용합니다.
 
-## 빠른 시작
+- **5분 캐시** · 왼쪽 아래 버튼 한 번으로 새 대화를 시작합니다.
+- **프로젝트 유지** · 부모 VS Code의 작업 폴더, Git 워크트리 및 작업 영역 신뢰 설정을 따릅니다.
+- **즉시 업데이트** · 왼쪽 아래 **Claude Update**를 누르면 GitHub 최신 버전을 확인하고 설치합니다. 설치 후 **Claude Reload**를 눌러 적용합니다.
+
+## 이미 설치되어 있나요?
+
+**다운로드 없이 VS Code에서 바로 업데이트할 수 있습니다.**
+
+1. 왼쪽 아래 **Claude Update**를 클릭합니다. 이전 버전에서는 `Ctrl+Shift+P` → **Claude Cache Sessions: Check for Updates**를 실행합니다.
+2. 새 버전이 있으면 자동으로 다운로드하고 설치합니다.
+3. **Reload Window** 알림 또는 **Claude Reload** 버튼을 눌러 적용합니다.
+
+v0.4.4부터 VS Code를 열 때마다 최신 버전도 자동 확인합니다. 자동 업데이트 설정이 꺼져 있어도 직접 확인할 수 있습니다.
+
+## 처음 설치하는 경우
 
 1. VS Code에 [Anthropic의 Claude Code 확장](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code)을 설치합니다.
 2. **Windows**에서는 [Claude-Cache-Sessions-Setup.exe](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest/download/Claude-Cache-Sessions-Setup.exe)를 다운로드하고 더블클릭합니다. 설치 완료 메시지가 표시되면 VS Code에서 `Developer: Reload Window`를 실행합니다.
@@ -39,9 +53,9 @@ VS Code 왼쪽 아래 **Claude Window [5m]** 버튼으로 메인 대화의 프�
 
 ## 자동 업데이트
 
-v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세요. 이후 로컬 데스크톱 VS Code를 열면 확장이 GitHub의 정식 릴리즈를 확인하고 새 버전을 자동으로 설치합니다. VS Code를 계속 열어 둔 경우에도 하루에 한 번 확인합니다. **Reload Window** 알림을 눌러 새 버전을 적용할 수 있습니다.
+v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세요. 이후 로컬 데스크톱 VS Code를 열면 확장이 GitHub의 정식 릴리즈를 확인하고 새 버전을 자동으로 설치합니다. VS Code를 계속 열어 둔 경우에도 하루에 한 번 확인합니다. 설치 후 **Claude Reload** 또는 **Reload Window** 알림을 눌러 새 버전을 적용할 수 있습니다.
 
-- **바로 확인** · Command Palette에서 `Claude Cache Sessions: Check for Updates`를 실행합니다.
+- **바로 확인** · 상태 표시줄의 **Claude Update** 또는 명령 팔레트의 `Claude Cache Sessions: Check for Updates`를 실행합니다.
 - **자동 업데이트 끄기** · VS Code 사용자 설정에서 `claudeCacheSessions.autoUpdate`를 끕니다. VS Code 전체의 `extensions.autoUpdate` 또는 `extensions.autoCheckUpdates`를 꺼도 자동 확인이 멈춥니다.
 - **원격 창에서 업데이트** · Remote SSH, WSL, Dev Containers에서는 VSIX를 직접 설치해 업데이트합니다.
 
@@ -52,7 +66,7 @@ v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세�
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.4.3.vsix
+code --install-extension claude-cache-sessions-0.4.4.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -65,7 +79,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.4.3.vsix
+    code --install-extension .\claude-cache-sessions-0.4.4.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }
