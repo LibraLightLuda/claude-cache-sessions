@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, rmdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import * as vscode from "vscode";
 
@@ -9,6 +9,33 @@ const choices = [
 ] as const;
 const workspaceDirectory = "graphical-workspaces";
 const cacheKey = "CLAUDE_CODE_PROMPT_CACHE_TTL";
+let lastProject: vscode.Uri | undefined;
+
+function rememberProject(editor: vscode.TextEditor | undefined): void {
+  const project = editor && vscode.workspace.getWorkspaceFolder(editor.document.uri);
+  if (project) lastProject = project.uri;
+}
+
+async function parentFolders() {
+  const folders = [...(vscode.workspace.workspaceFolders ?? [])];
+  if (!folders.length) {
+    const file = vscode.window.activeTextEditor?.document.uri;
+    const selected = await vscode.window.showOpenDialog({
+      title: "Choose a project folder for Claude Code",
+      defaultUri: file?.scheme === "file" ? vscode.Uri.file(dirname(file.fsPath)) : undefined,
+      canSelectFiles: false,
+      canSelectFolders: true,
+      canSelectMany: false,
+    });
+    return selected?.map(uri => ({ name: basename(uri.fsPath) || uri.fsPath, uri })) ?? [];
+  }
+
+  // Claude starts in the first root. Keep the other roots in their original order.
+  rememberProject(vscode.window.activeTextEditor);
+  const index = folders.findIndex(folder => folder.uri.toString() === lastProject?.toString());
+  if (index > 0) folders.unshift(...folders.splice(index, 1));
+  return folders;
+}
 
 // VS Code resolves untitled:<id> to <user data>/Workspaces/<id>/workspace.json.
 // Only the project folders participate in Workspace Trust for untitled workspaces.
@@ -60,15 +87,27 @@ async function openCacheWorkspace(context: vscode.ExtensionContext, ttl?: string
     return;
   }
 
+  const projects = await parentFolders();
+  const target = projects[0];
+  if (!target) return;
+  if (target.uri.scheme !== "file") {
+    void vscode.window.showInformationMessage("Open a local project folder to start a Claude Code cache session.");
+    return;
+  }
+  const folders = projects.map(({ name, uri }) => uri.scheme === "file"
+    ? { name, path: uri.fsPath }
+    : { name, uri: uri.toString() });
   const id = `claude-cache-${choice.ttl}-${randomUUID()}`;
   const folder = untitledDirectory(context, id);
   const workspace = join(folder, "workspace.json");
-  const folders = (vscode.workspace.workspaceFolders ?? []).map(item => ({ name: item.name, uri: item.uri.toString() }));
   await mkdir(dirname(folder), { recursive: true });
   await mkdir(folder);
   try {
-    await writeFile(workspace, JSON.stringify({ folders, transient: true }));
-    await writeFile(`${workspace}.pending`, "");
+    const settings = {
+      "window.title": `\${dirty}\${activeEditorShort}\${separator}${target.name} [${choice.ttl}]\${separator}\${appName}`,
+    };
+    await writeFile(workspace, JSON.stringify({ folders, settings, transient: true }));
+    await writeFile(`${workspace}.pending`, target.uri.fsPath);
     await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.from({ scheme: "untitled", path: id }), {
       forceNewWindow: true,
       forceProfile: hasProfile ? choice.profile : undefined,
@@ -113,11 +152,19 @@ async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: 
     process.env[cacheKey] = ttl;
   }
 
+  let expectedFolder: string;
   try {
+    expectedFolder = await readFile(`${file}.pending`, "utf8");
     await unlink(`${file}.pending`);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
     throw error;
+  }
+
+  const actualFolder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  if (expectedFolder && (!actualFolder || relative(expectedFolder, actualFolder) !== "")) {
+    void vscode.window.showErrorMessage(`Claude Code could not open the selected project folder: ${expectedFolder}`);
+    return;
   }
 
   const version = vscode.extensions.getExtension("anthropic.claude-code")?.packageJSON.version;
@@ -146,6 +193,8 @@ function reportLaunchError(error: unknown): void {
 }
 
 export function registerGraphicalCache(context: vscode.ExtensionContext, openClaudeWindow: () => Promise<void>): void {
+  rememberProject(vscode.window.activeTextEditor);
+  context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(rememberProject));
   context.subscriptions.push(vscode.commands.registerCommand("claudeCacheSessions.openCacheWindow", (ttl?: string) =>
     openCacheWorkspace(context, ttl).catch(reportLaunchError)));
   void resumeLaunch(context, openClaudeWindow).catch(reportLaunchError);
