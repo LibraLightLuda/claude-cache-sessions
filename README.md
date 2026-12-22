@@ -5,7 +5,8 @@ VS Code 왼쪽 아래 **Claude Window [5m]** 버튼으로 메인 대화의 프�
 ## 빠른 시작
 
 1. VS Code에 [Anthropic의 Claude Code 확장](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code)을 설치합니다.
-2. 이 도구의 [최신 VSIX](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)를 다운로드합니다. 데스크톱 VS Code에서 `Ctrl+Shift+P`를 누르고 `Install from VSIX`를 검색한 뒤 받은 파일을 선택합니다. macOS에서는 `Cmd+Shift+P`를 사용합니다.
+2. **Windows**에서는 [Claude-Cache-Sessions-Setup.exe](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest/download/Claude-Cache-Sessions-Setup.exe)를 다운로드하고 더블클릭합니다. 설치 완료 메시지가 표시되면 VS Code에서 `Developer: Reload Window`를 실행합니다.
+   - macOS·Linux 또는 수동 설치의 경우 [최신 릴리즈](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)에서 VSIX를 받고, 명령 팔레트의 `Extensions: Install from VSIX...`로 설치합니다.
 3. 작업할 폴더나 Git 워크트리를 VS Code에서 열고 왼쪽 아래 **Claude Window [5m]**를 클릭합니다. 새 VS Code 창에 같은 폴더가 열리고, 공식 **Claude Code: Open in New Window**가 그래픽 대화창을 띄웁니다. 처음이라면 Claude에 로그인하세요.
 
 버튼을 한 번 더 누르면 별도의 5분 대화가 시작됩니다. 터미널이나 시간 선택 메뉴는 열리지 않습니다. 원래 창에서 평소처럼 Claude Code를 열면 기존 캐시 설정이 유지됩니다. 두 창은 같은 파일을 사용하므로 한쪽에서 저장한 변경 사항은 다른 쪽에서도 보입니다.
@@ -47,7 +48,7 @@ v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세�
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.4.0.vsix
+code --install-extension claude-cache-sessions-0.4.1.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -60,7 +61,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.4.0.vsix
+    code --install-extension .\claude-cache-sessions-0.4.1.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }
@@ -112,3 +113,5 @@ npm ci
 npm run lint
 npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license
 ```
+
+Windows에서는 VSIX를 패키징한 뒤 PowerShell에서 `./installer/build.ps1`을 실행하면 VSIX가 내장된 설치 EXE도 빌드할 수 있습니다.
