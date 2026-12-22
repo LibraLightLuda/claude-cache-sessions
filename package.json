@@ -2,9 +2,10 @@
   "name": "claude-cache-sessions",
   "displayName": "Claude Cache Sessions",
   "description": "One-click 5-minute Claude Code graphical sessions in your current project, with independent cache settings and instant GitHub updates.",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "publisher": "goodtool",
   "private": true,
+  "homepage": "https://github.com/LibraLightLuda/claude-cache-sessions#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/LibraLightLuda/claude-cache-sessions.git"
