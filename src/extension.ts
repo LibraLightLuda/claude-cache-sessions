@@ -66,10 +66,14 @@ async function openClaudeWindow(): Promise<void> {
 
 export function activate(context: vscode.ExtensionContext): void {
   const launcher = vscode.window.createStatusBarItem("claudeCacheSessions.launcher", vscode.StatusBarAlignment.Left);
-  launcher.name = "Claude Code Window";
-  launcher.text = "$(window) Claude Window";
-  launcher.tooltip = "Open a new Claude Code conversation window";
-  launcher.command = "claudeCacheSessions.openWindow";
+  launcher.name = "Claude Code Window (5m)";
+  launcher.text = "$(window) Claude Window [5m]";
+  launcher.tooltip = "Open a new graphical Claude Code window with a 5-minute prompt cache";
+  launcher.command = {
+    command: "claudeCacheSessions.openCacheWindow",
+    title: launcher.tooltip,
+    arguments: ["5m"],
+  };
 
   context.subscriptions.push(
     launcher,

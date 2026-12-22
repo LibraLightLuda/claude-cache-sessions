@@ -1,20 +1,24 @@
 # Claude Cache Sessions
 
-VS Code 상태 표시줄에서 Anthropic Claude Code의 새 대화 창을 바로 엽니다. 프롬프트 캐시 시간을 지정하는 터미널 세션은 명령 팔레트에서 열 수 있습니다.
+VS Code 왼쪽 아래 **Claude Window [5m]** 버튼으로 메인 대화의 프롬프트 캐시를 5분으로 지정한 Claude Code 그래픽 새 창을 엽니다.
 
 ## 빠른 시작
 
 1. VS Code에 [Anthropic의 Claude Code 확장](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code)을 설치합니다.
 2. 이 도구의 [최신 VSIX](https://github.com/LibraLightLuda/claude-cache-sessions/releases/latest)를 다운로드합니다. 데스크톱 VS Code에서 `Ctrl+Shift+P`를 누르고 `Install from VSIX`를 검색한 뒤 받은 파일을 선택합니다. macOS에서는 `Cmd+Shift+P`를 사용합니다.
-3. VS Code 왼쪽 아래 **Claude Window**를 클릭하면 Claude Code의 그래픽 대화창이 별도 창으로 열립니다. 이 버튼은 공식 **Claude Code: Open in New Window** 명령을 실행합니다.
+3. 작업할 폴더나 Git 워크트리를 VS Code에서 열고 왼쪽 아래 **Claude Window [5m]**를 클릭합니다. 새 VS Code 창에 같은 폴더가 열리고, 공식 **Claude Code: Open in New Window**가 그래픽 대화창을 띄웁니다. 처음이라면 Claude에 로그인하세요.
 
-처음 사용한다면 열린 대화창에서 Claude에 로그인합니다. **Claude Window** 버튼은 현재 VS Code 프로필의 Claude 설정을 사용합니다.
+버튼을 한 번 더 누르면 별도의 5분 대화가 시작됩니다. 터미널이나 시간 선택 메뉴는 열리지 않습니다. 원래 창에서 평소처럼 Claude Code를 열면 기존 캐시 설정이 유지됩니다. 두 창은 같은 파일을 사용하므로 한쪽에서 저장한 변경 사항은 다른 쪽에서도 보입니다.
 
 ## 그래픽 창에서 TTL 선택
 
-최초 한 번, VS Code의 **Profiles**에서 현재 프로필을 복사해 **Claude 1h**와 **Claude 5m**을 만듭니다. 두 프로필에 **Anthropic Claude Code**와 **Claude Cache Sessions v0.3.0 이상**을 활성화합니다.
+일반적인 기본 설정에서는 프로필을 만들 필요가 없습니다. 버튼은 전용 작업 영역을 새로 만들고 새 창의 확장 호스트에만 `CLAUDE_CODE_PROMPT_CACHE_TTL=5m`을 지정합니다. 이 호스트의 다른 확장에서 실행한 자식 프로세스도 값을 상속할 수 있습니다. 기존 창, 시스템 환경 변수, Claude 설정 파일은 변경하지 않습니다.
 
-각 프로필에서 **Preferences: Open User Settings (JSON)**을 열고 다음 항목을 추가합니다. **Claude 5m** 프로필에서는 값을 `5m`으로 지정합니다. 이미 `claudeCode.environmentVariables` 배열이 있다면 기존 항목을 유지하고 TTL 항목만 추가하거나 수정합니다.
+**Claude 5m** 프로필이 있으면 버튼은 그 프로필을 사용합니다. 현재 프로필의 `claudeCode.environmentVariables`에 다른 TTL을 직접 지정한 경우에는 **Claude 5m** 프로필이 필요합니다. 잘못된 TTL로 실행될 때는 대화를 열지 않고 설정 안내를 표시합니다.
+
+**선택 사항** · 1시간을 직접 지정하려면 **Claude 1h**, 5분 전용 프로필이 필요하면 **Claude 5m**을 만듭니다. VS Code의 **Profiles**에서 현재 프로필을 복사하고, 새 프로필에 **Anthropic Claude Code**와 **Claude Cache Sessions**를 모두 활성화합니다.
+
+새 프로필에서 **Preferences: Open User Settings (JSON)**을 열고 다음 항목을 추가합니다. **Claude 5m** 프로필에서는 값을 `5m`으로 지정합니다. 이미 `claudeCode.environmentVariables` 배열이 있다면 기존 항목을 유지하고 TTL 항목만 추가하거나 수정합니다.
 
 ```json
 {
@@ -43,7 +47,7 @@ v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세�
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.3.0.vsix
+code --install-extension claude-cache-sessions-0.4.0.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -56,7 +60,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.3.0.vsix
+    code --install-extension .\claude-cache-sessions-0.4.0.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }

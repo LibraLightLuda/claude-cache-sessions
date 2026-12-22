@@ -1,8 +1,8 @@
 {
   "name": "claude-cache-sessions",
   "displayName": "Claude Cache Sessions",
-  "description": "Open the official Claude Code conversation in a new window or start a terminal session with a selected cache duration.",
-  "version": "0.3.0",
+  "description": "Open a new graphical Claude Code window with a 5-minute prompt cache or choose a cache duration from the Command Palette.",
+  "version": "0.4.0",
   "publisher": "goodtool",
   "private": true,
   "repository": {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import * as vscode from "vscode";
 
 const choices = [
@@ -8,6 +8,15 @@ const choices = [
   { label: "5 minutes", ttl: "5m", profile: "Claude 5m" },
 ] as const;
 const workspaceDirectory = "graphical-workspaces";
+const cacheKey = "CLAUDE_CODE_PROMPT_CACHE_TTL";
+
+function configuredEnvironment(): Record<string, string> {
+  const variables = vscode.workspace.getConfiguration("claudeCode")
+    .get<Array<{ name: string; value: string }>>("environmentVariables", []);
+  return Object.fromEntries(variables.map(item => [
+    process.platform === "win32" ? item.name.toUpperCase() : item.name, item.value,
+  ]));
+}
 
 async function showSetup(message: string): Promise<void> {
   const action = await vscode.window.showWarningMessage(message, "Setup Guide");
@@ -30,7 +39,13 @@ async function openCacheWorkspace(context: vscode.ExtensionContext, ttl?: string
   if (!choice) return;
 
   const commands = await vscode.commands.getCommands();
-  if (!commands.includes(`workbench.action.openProfile.${choice.profile}`)) {
+  const hasProfile = commands.includes(`workbench.action.openProfile.${choice.profile}`);
+  const configured = configuredEnvironment()[cacheKey];
+  if (!hasProfile && choice.ttl === "5m" && configured !== undefined && configured !== choice.ttl) {
+    await showSetup("Claude Code has a different explicit TTL. Create a 'Claude 5m' profile to keep your current settings.");
+    return;
+  }
+  if (!hasProfile && choice.ttl === "1h") {
     await showSetup(`Create the '${choice.profile}' VS Code profile with both Claude Code and Claude Cache Sessions enabled.`);
     return;
   }
@@ -44,7 +59,7 @@ async function openCacheWorkspace(context: vscode.ExtensionContext, ttl?: string
   await writeFile(`${workspace}.pending`, "");
   await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(workspace), {
     forceNewWindow: true,
-    forceProfile: choice.profile,
+    forceProfile: hasProfile ? choice.profile : undefined,
     noRecentEntry: true,
   });
 }
@@ -59,6 +74,14 @@ async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: 
   if (!ttl || basename(folder) !== workspaceDirectory || basename(extensionFolder) !== context.extension.id ||
       basename(dirname(extensionFolder)) !== "globalStorage") return;
 
+  // Reapply on reload of our own generated workspace, but open the chat only once.
+  const environment = configuredEnvironment();
+  const ownWorkspace = relative(join(context.globalStorageUri.fsPath, workspaceDirectory), folder) === "";
+  if (ownWorkspace && ttl === "5m" && environment[cacheKey] === undefined) {
+    // Claude copies this new window's extension host environment at launch.
+    process.env[cacheKey] = ttl;
+  }
+
   try {
     await unlink(`${workspace.fsPath}.pending`);
   } catch (error) {
@@ -66,10 +89,16 @@ async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: 
     throw error;
   }
 
-  const variables = vscode.workspace.getConfiguration("claudeCode")
-    .get<Array<{ name: string; value: string }>>("environmentVariables", []);
-  const environment = Object.fromEntries(variables.map(item => [item.name, item.value]));
-  if (environment.CLAUDE_CODE_PROMPT_CACHE_TTL !== ttl) {
+  const version = vscode.extensions.getExtension("anthropic.claude-code")?.packageJSON.version;
+  if (version) {
+    const [major, minor, patch] = version.split(".").map(Number);
+    if (major < 2 || (major === 2 && (minor < 1 || (minor === 1 && patch < 242)))) {
+      void vscode.window.showErrorMessage("Update Anthropic Claude Code to v2.1.242 or later to select a cache duration.");
+      return;
+    }
+  }
+  const effective = environment[cacheKey] ?? (ownWorkspace && ttl === "5m" ? process.env[cacheKey] : undefined);
+  if (effective !== ttl) {
     await showSetup(`Set CLAUDE_CODE_PROMPT_CACHE_TTL=${ttl} in the 'Claude ${ttl}' profile before opening its cache session.`);
     return;
   }
