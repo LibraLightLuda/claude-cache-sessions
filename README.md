@@ -11,6 +11,8 @@ VS Code 왼쪽 아래 **Claude Window [5m]** 버튼으로 메인 대화의 프�
 
 버튼을 한 번 더 누르면 별도의 5분 대화가 시작됩니다. 터미널이나 시간 선택 메뉴는 열리지 않습니다. 원래 창에서 평소처럼 Claude Code를 열면 기존 캐시 설정이 유지됩니다. 두 창은 같은 파일을 사용하므로 한쪽에서 저장한 변경 사항은 다른 쪽에서도 보입니다.
 
+새 창은 원래 프로젝트 폴더를 담은 VS Code 임시 작업 영역으로 열립니다. VS Code가 각 폴더의 신뢰 설정을 그대로 적용합니다. 제한 모드에서는 Claude Code 실행이 차단됩니다. 이전 버전에서 제한 모드로 열린 창은 닫고, 업데이트 후 신뢰한 원래 프로젝트에서 **Claude Window [5m]**을 다시 누르세요.
+
 ## 그래픽 창에서 TTL 선택
 
 일반적인 기본 설정에서는 프로필을 만들 필요가 없습니다. 버튼은 전용 작업 영역을 새로 만들고 새 창의 확장 호스트에만 `CLAUDE_CODE_PROMPT_CACHE_TTL=5m`을 지정합니다. 이 호스트의 다른 확장에서 실행한 자식 프로세스도 값을 상속할 수 있습니다. 기존 창, 시스템 환경 변수, Claude 설정 파일은 변경하지 않습니다.
@@ -48,7 +50,7 @@ v0.1.0을 사용 중이면 최신 VSIX를 위 방법으로 한 번 설치하세�
 터미널에서 설치하려면 VSIX가 있는 폴더에서 다음을 실행합니다.
 
 ```sh
-code --install-extension claude-cache-sessions-0.4.1.vsix
+code --install-extension claude-cache-sessions-0.4.2.vsix
 ```
 
 ### CLI 설치 중 `DEP0169` 경고가 표시되는 경우
@@ -61,7 +63,7 @@ Windows PowerShell에서 CLI 설치를 계속 사용하려면 다음 명령을 �
 $previousNodeOptions = $env:NODE_OPTIONS
 try {
     $env:NODE_OPTIONS = ($previousNodeOptions + ' --disable-warning=DEP0169').Trim()
-    code --install-extension .\claude-cache-sessions-0.4.1.vsix
+    code --install-extension .\claude-cache-sessions-0.4.2.vsix
 } finally {
     $env:NODE_OPTIONS = $previousNodeOptions
 }

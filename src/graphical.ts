@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, rmdir, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import * as vscode from "vscode";
 
@@ -9,6 +9,15 @@ const choices = [
 ] as const;
 const workspaceDirectory = "graphical-workspaces";
 const cacheKey = "CLAUDE_CODE_PROMPT_CACHE_TTL";
+
+// VS Code resolves untitled:<id> to <user data>/Workspaces/<id>/workspace.json.
+// Only the project folders participate in Workspace Trust for untitled workspaces.
+function untitledDirectory(context: vscode.ExtensionContext, id: string): string {
+  const profile = dirname(dirname(context.globalStorageUri.fsPath));
+  const user = basename(dirname(profile)) === "profiles" ? dirname(dirname(profile)) : profile;
+  if (basename(user) !== "User") throw new Error("Unsupported VS Code user data layout");
+  return join(dirname(user), "Workspaces", id);
+}
 
 function configuredEnvironment(): Record<string, string> {
   const variables = vscode.workspace.getConfiguration("claudeCode")
@@ -28,6 +37,7 @@ async function showSetup(message: string): Promise<void> {
 }
 
 async function openCacheWorkspace(context: vscode.ExtensionContext, ttl?: string): Promise<void> {
+  if (!vscode.workspace.isTrusted) return;
   if (vscode.env.remoteName) {
     void vscode.window.showInformationMessage("Graphical cache profiles are available in local desktop VS Code.");
     return;
@@ -50,40 +60,61 @@ async function openCacheWorkspace(context: vscode.ExtensionContext, ttl?: string
     return;
   }
 
-  const folder = join(context.globalStorageUri.fsPath, workspaceDirectory);
-  const workspace = join(folder, `Claude ${choice.ttl}-${randomUUID()}.code-workspace`);
-  const folders = (vscode.workspace.workspaceFolders ?? []).map(item => ({ name: item.name, path: item.uri.fsPath }));
-
-  await mkdir(folder, { recursive: true });
-  await writeFile(workspace, JSON.stringify({ folders }));
-  await writeFile(`${workspace}.pending`, "");
-  await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(workspace), {
-    forceNewWindow: true,
-    forceProfile: hasProfile ? choice.profile : undefined,
-    noRecentEntry: true,
-  });
+  const id = `claude-cache-${choice.ttl}-${randomUUID()}`;
+  const folder = untitledDirectory(context, id);
+  const workspace = join(folder, "workspace.json");
+  const folders = (vscode.workspace.workspaceFolders ?? []).map(item => ({ name: item.name, uri: item.uri.toString() }));
+  await mkdir(dirname(folder), { recursive: true });
+  await mkdir(folder);
+  try {
+    await writeFile(workspace, JSON.stringify({ folders, transient: true }));
+    await writeFile(`${workspace}.pending`, "");
+    await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.from({ scheme: "untitled", path: id }), {
+      forceNewWindow: true,
+      forceProfile: hasProfile ? choice.profile : undefined,
+      noRecentEntry: true,
+    });
+  } catch (error) {
+    await Promise.allSettled([unlink(workspace), unlink(`${workspace}.pending`)]);
+    await rmdir(folder).catch(() => undefined);
+    throw error;
+  }
 }
 
-async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: () => Promise<void>): Promise<void> {
+function cacheWorkspace(context: vscode.ExtensionContext) {
   const workspace = vscode.workspace.workspaceFile;
-  if (workspace?.scheme !== "file" || vscode.env.remoteName) return;
+  if (!workspace || vscode.env.remoteName || !vscode.workspace.isTrusted) return;
+  if (workspace.scheme === "untitled") {
+    const ttl = /^claude-cache-(1h|5m)-[a-f0-9-]{36}$/.exec(workspace.path)?.[1];
+    if (!ttl) return;
+    return { ttl, file: join(untitledDirectory(context, workspace.path), "workspace.json"), ownWorkspace: true };
+  }
 
+  // Keep previously generated file-based workspaces working on reload.
+  if (workspace.scheme !== "file") return;
   const folder = dirname(workspace.fsPath);
   const extensionFolder = dirname(folder);
   const ttl = /^Claude (1h|5m)-[a-f0-9-]{36}\.code-workspace$/.exec(basename(workspace.fsPath))?.[1];
   if (!ttl || basename(folder) !== workspaceDirectory || basename(extensionFolder) !== context.extension.id ||
       basename(dirname(extensionFolder)) !== "globalStorage") return;
+  const ownWorkspace = relative(join(context.globalStorageUri.fsPath, workspaceDirectory), folder) === "";
+  return { ttl, file: workspace.fsPath, ownWorkspace };
+}
+
+async function resumeLaunch(context: vscode.ExtensionContext, openClaudeWindow: () => Promise<void>): Promise<void> {
+  const workspace = cacheWorkspace(context);
+  if (!workspace) return;
+  const { ttl, file, ownWorkspace } = workspace;
 
   // Reapply on reload of our own generated workspace, but open the chat only once.
   const environment = configuredEnvironment();
-  const ownWorkspace = relative(join(context.globalStorageUri.fsPath, workspaceDirectory), folder) === "";
   if (ownWorkspace && ttl === "5m" && environment[cacheKey] === undefined) {
     // Claude copies this new window's extension host environment at launch.
     process.env[cacheKey] = ttl;
   }
 
   try {
-    await unlink(`${workspace.fsPath}.pending`);
+    await unlink(`${file}.pending`);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
     throw error;
